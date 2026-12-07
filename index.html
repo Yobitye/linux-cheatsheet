@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Linux 常用指令速查：按分类浏览、即时搜索，包含语法、常用选项与示例。">
+<meta name="color-scheme" content="dark light">
+<title>Linux 指令速查</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e13'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='15' fill='%235ee08a'%3E%26gt;_%3C/text%3E%3C/svg%3E">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem('linux-ref-theme');
+    var theme = saved === 'light' || saved === 'dark'
+      ? saved
+      : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.dataset.theme = theme;
+  } catch (error) {}
+})();
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "SFMono-Regular", "SF Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+    --header-h: 68px;
+    --bg: #0a0e13;
+    --bg-2: #0d1218;
+    --panel: #0f151c;
+    --panel-2: #141b23;
+    --panel-3: #19222c;
+    --border: #222c36;
+    --border-strong: #34414f;
+    --text: #e7eef4;
+    --muted: #8c98a5;
+    --faint: #7a8693;
+    --accent: #5ee08a;
+    --accent-2: #a7f3c4;
+    --accent-soft: rgba(94, 224, 138, 0.09);
+    --accent-line: rgba(94, 224, 138, 0.3);
+    --warn: #f2b84b;
+    --warn-soft: rgba(242, 184, 75, 0.08);
+    --warn-line: rgba(242, 184, 75, 0.3);
+    --mark: rgba(242, 184, 75, 0.24);
+    --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    --header-bg: rgba(10, 14, 19, 0.86);
+    --scroll: #2b3643;
+    --code-bg: #0b1016;
+    color-scheme: dark;
+  }
+
+  html[data-theme="light"] {
+    --bg: #f6f8fa;
+    --bg-2: #eef2f5;
+    --panel: #ffffff;
+    --panel-2: #f1f5f8;
+    --panel-3: #e8eef3;
+    --border: #d9e2ea;
+    --border-strong: #b9c7d3;
+    --text: #101a23;
+    --muted: #586876;
+    --faint: #5f6f7e;
+    --accent: #0c7a45;
+    --accent-2: #0a5f36;
+    --accent-soft: rgba(12, 122, 69, 0.07);
+    --accent-line: rgba(12, 122, 69, 0.24);
+    --warn: #946200;
+    --warn-soft: rgba(148, 98, 0, 0.06);
+    --warn-line: rgba(148, 98, 0, 0.26);
+    --mark: rgba(240, 180, 41, 0.32);
+    --shadow: 0 18px 50px rgba(16, 26, 35, 0.08);
+    --header-bg: rgba(246, 248, 250, 0.88);
+    --scroll: #c6d1db;
+    --code-bg: #f3f7fa;
+    color-scheme: light;
+  }
+
+  html { background: var(--bg); }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(1000px 480px at 88% -12%, var(--accent-soft), transparent 64%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  * { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb {
+    background: var(--scroll);
+    border: 3px solid transparent;
+    border-radius: 8px;
+    background-clip: content-box;
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .search input:focus { outline: none; }
+
+  .app {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .topbar {
+    flex: 0 0 auto;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 26px;
+    background: var(--header-bg);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 40;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: none;
+  }
+
+  .logo {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--accent-line);
+    border-radius: 9px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    text-indent: -1px;
+    box-shadow: inset 0 0 18px rgba(94, 224, 138, 0.06);
+  }
+
+  .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  .brand-title { font-size: 15px; font-weight: 650; letter-spacing: 0.01em; white-space: nowrap; }
+  .brand-meta {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    min-width: 0;
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: clamp(260px, 32vw, 380px);
+    height: 40px;
+    padding: 0 10px 0 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  }
+
+  .search:focus-within {
+    background: var(--panel);
+    border-color: var(--accent-line);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .search-icon { flex: none; width: 16px; height: 16px; color: var(--faint); transition: color 0.16s ease; }
+  .search:focus-within .search-icon { color: var(--accent); }
+
+  .search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .search input::placeholder { color: var(--faint); }
+
+  kbd {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1;
+    color: var(--faint);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-bottom-color: var(--border-strong);
+    border-radius: 5px;
+    padding: 4px 5px;
+    white-space: nowrap;
+  }
+
+  .search kbd { flex: none; }
+
+  .clear-btn {
+    display: none;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border-radius: 6px;
+    color: var(--faint);
+    transition: color 0.12s ease, background 0.12s ease;
+  }
+
+  .clear-btn:hover { color: var(--text); background: var(--panel-3); }
+  .search.has-value .clear-btn { display: grid; }
+  .search.has-value kbd { display: none; }
+
+  .icon-btn {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel-2);
+    color: var(--muted);
+    transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .icon-btn:hover { color: var(--text); background: var(--panel-3); border-color: var(--border-strong); }
+  .icon-btn svg { width: 17px; height: 17px; }
+
+  html[data-theme="dark"] .icon-moon { display: none; }
+  html[data-theme="dark"] .icon-sun { display: block; }
+  html[data-theme="light"] .icon-moon { display: block; }
+  html[data-theme="light"] .icon-sun { display: none; }
+
+  .layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 296px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 16px 12px 10px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+  }
+
+  .side-title {
+    padding: 2px 8px 9px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .cats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1px 4px;
+    flex: 0 0 auto;
+  }
+
+  .cat-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: left;
+    transition: color 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .cat-btn[hidden] { display: none; }
+  .cat-btn:hover { color: var(--text); background: var(--panel-2); }
+
+  .cat-btn.is-active {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+    font-weight: 600;
+  }
+
+  .cat-count { flex: none; font-family: var(--font-mono); font-size: 9px; color: var(--faint); }
+  .cat-btn.is-active .cat-count { color: var(--accent); }
+
+  .list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 8px 7px;
+    margin-top: 8px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .cmd-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 0 4px 6px;
+    scrollbar-gutter: stable;
+  }
+
+  .group-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 8px 5px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .group-label::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  .cmd-item {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 9px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    text-align: left;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .cmd-item:hover { background: var(--panel-2); }
+
+  .cmd-item.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+  }
+
+  .cmd-item.is-active .cmd-name { color: var(--accent); }
+
+  .cmd-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+
+  .cmd-name {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cmd-cat { flex: none; font-size: 9.5px; color: var(--faint); white-space: nowrap; }
+
+  .cmd-desc {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+  .list-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 24px 10px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--faint);
+  }
+
+  .list-empty span:first-child { color: var(--muted); }
+
+  .side-foot {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    align-items: center;
+    padding: 9px 6px 2px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--faint);
+  }
+
+  .side-foot span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .side-foot kbd { padding: 3px 4px; font-size: 9px; }
+
+  .content {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    position: relative;
+  }
+
+  .detail {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 44px clamp(24px, 4.2vw, 60px) 72px;
+    animation: detail-in 0.22s ease both;
+  }
+
+  @keyframes detail-in {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .eyebrow .dot {
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-line);
+  }
+
+  .eyebrow .sep { color: var(--border-strong); }
+
+  .detail h1 {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 13px 0 10px;
+    font-family: var(--font-mono);
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+
+  .detail h1 .dollar {
+    font-size: 0.48em;
+    font-weight: 500;
+    color: var(--accent);
+    opacity: 0.92;
+    transform: translateY(-0.3em);
+  }
+
+  .lead {
+    max-width: 70ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.75;
+  }
+
+  .callout {
+    display: flex;
+    gap: 11px;
+    margin-top: 24px;
+    padding: 12px 14px;
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-line);
+    border-radius: 9px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  .callout svg { flex: none; width: 15px; height: 15px; margin-top: 3px; color: var(--warn); }
+  .callout > div { display: flex; flex-direction: column; gap: 1px; }
+  .callout strong { color: var(--warn); font-size: 11px; font-weight: 650; letter-spacing: 0.05em; }
+
+  .block { margin-top: 34px; }
+
+  .block-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .block-label::before { content: ""; width: 14px; height: 1px; background: var(--accent); }
+
+  .count {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--faint);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 4px;
+  }
+
+  .syntax {
+    padding: 14px 16px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: inset 2px 0 0 var(--accent-line);
+    overflow-x: auto;
+  }
+
+  .syntax code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text);
+    white-space: pre;
+  }
+
+  .flags { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+
+  .flags li {
+    display: grid;
+    grid-template-columns: minmax(0, 176px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: baseline;
+    padding: 9px 2px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .flags code {
+    justify-self: start;
+    max-width: 100%;
+    padding: 2px 6px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    border-radius: 5px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .flags span { color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+  .examples { display: flex; flex-direction: column; gap: 10px; }
+
+  .example {
+    overflow: hidden;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .ex-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 9px 6px 14px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ex-head > span {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--faint);
+    transition: color 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .copy-btn:hover { color: var(--text); background: var(--panel-3); border-color: var(--border); }
+  .copy-btn.copied { color: var(--accent); }
+  .copy-btn.failed { color: var(--warn); }
+  .copy-btn svg { width: 12px; height: 12px; }
+  .copy-btn .ic-check { display: none; }
+  .copy-btn.copied .ic-copy { display: none; }
+  .copy-btn.copied .ic-check { display: block; }
+
+  .example pre {
+    margin: 0;
+    padding: 13px 16px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12.8px;
+    line-height: 1.65;
+    color: var(--text);
+  }
+
+  .example pre::before { content: "$ "; color: var(--accent); user-select: none; }
+  .example code { font-family: inherit; white-space: pre; }
+
+  .detail-foot {
+    margin-top: 40px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.6;
+    color: var(--faint);
+  }
+
+  .empty {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 72px clamp(24px, 4.2vw, 60px);
+    animation: detail-in 0.22s ease both;
+  }
+
+  .empty-term {
+    max-width: 660px;
+    padding: 13px 15px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    box-shadow: inset 2px 0 0 var(--accent-line);
+  }
+
+  .empty-term .prompt { color: var(--accent); }
+  .empty-term .cursor {
+    display: inline-block;
+    width: 7px;
+    height: 14px;
+    margin-left: 4px;
+    vertical-align: -2px;
+    background: var(--accent);
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .empty h2 { margin: 24px 0 8px; font-size: 23px; font-weight: 600; letter-spacing: -0.02em; }
+  .empty p { margin: 0; max-width: 60ch; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+  .empty-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+  .chip-btn {
+    padding: 7px 11px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 12px;
+    color: var(--muted);
+    transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+
+  .chip-btn:hover { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+
+  @media (max-width: 900px) {
+    .app { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      height: auto;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px 12px;
+    }
+
+    .tools { display: contents; }
+    .brand { order: 1; flex: 1 1 0; min-width: 0; }
+    .icon-btn { order: 2; }
+    .search { order: 3; flex: 1 1 100%; width: 100%; height: 42px; }
+    .search input { font-size: 16px; }
+
+    .layout { display: block; }
+
+    .sidebar {
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .side-title { display: none; }
+
+    .cats {
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      margin: 0 0 8px;
+      padding: 0 0 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .cats::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      flex: none;
+      width: auto;
+      padding: 6px 10px;
+      border-color: var(--border);
+      border-radius: 999px;
+      background: var(--panel-2);
+      font-size: 11.5px;
+    }
+
+    .cat-count { font-size: 9.5px; }
+
+    .list-head { margin-top: 0; padding: 2px 2px 7px; border-top: 0; font-size: 9.5px; }
+
+    .cmd-list {
+      max-height: 224px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      gap: 3px;
+      padding: 0;
+      overflow-y: auto;
+    }
+
+    .group-label { display: none; }
+    .cmd-item { padding: 7px 9px; }
+    .cmd-cat { display: none; }
+    .cmd-name { font-size: 12.5px; }
+    .cmd-desc { font-size: 10.5px; line-height: 1.4; }
+
+    .side-foot { display: none; }
+
+    .content { overflow: visible; scroll-margin-top: 124px; }
+
+    .detail {
+      max-width: none;
+      padding: 26px 18px 56px;
+    }
+
+    .detail h1 { font-size: 34px; }
+
+    .empty { max-width: none; padding: 50px 18px; }
+  }
+
+  @media (max-width: 600px) {
+    .topbar { padding: 9px 14px 10px; }
+    .brand-meta { display: none; }
+    .brand-title { font-size: 14px; }
+    .logo { width: 32px; height: 32px; border-radius: 8px; }
+
+    .search kbd { display: none; }
+
+    .cmd-list { grid-template-columns: 1fr; max-height: 232px; }
+    .side-foot { display: none; }
+
+    .detail h1 { font-size: 30px; }
+    .lead { font-size: 13.5px; }
+    .eyebrow { font-size: 9.5px; }
+
+    .flags li { grid-template-columns: 1fr; gap: 4px; }
+    .flags code { justify-self: start; }
+
+    .detail-foot { font-size: 9.5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">&gt;_</span>
+      <div class="brand-text">
+        <span class="brand-title">Linux 指令速查</span>
+        <span class="brand-meta" id="brandMeta">Command Reference</span>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="search" id="searchWrap" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.2-3.2"></path>
+        </svg>
+        <input id="searchInput" type="text" placeholder="搜索指令、场景或参数…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="搜索 Linux 指令">
+        <button class="clear-btn" id="clearBtn" type="button" aria-label="清空搜索" title="清空搜索 (Esc)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+        <kbd id="kbdShortcut" title="聚焦搜索">⌘ ?</kbd>
+      </div>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="指令索引">
+      <div class="side-title">分类筛选</div>
+      <nav class="cats" id="cats" aria-label="按分类筛选"></nav>
+      <div class="list-head">
+        <span>指令索引</span>
+        <span id="resultCount" aria-live="polite">0 / 0</span>
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+      <div class="side-foot">
+        <span><kbd data-mod>⌘?</kbd><kbd>/</kbd> 搜索</span>
+        <span><kbd>↑↓</kbd> 浏览</span>
+        <span><kbd>Esc</kbd> 清除</span>
+      </div>
+    </aside>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var COMMANDS = [
+    /* ---------- 文件与目录 ---------- */
+    {name:"ls",cat:"文件与目录",desc:"列出目录内容；支持排序、递归浏览和详细格式。",syn:"ls [选项] [路径...]",flags:[["-l","长格式：权限、所有者、大小与修改时间"],["-a","显示隐藏文件（含 . 与 ..）"],["-h","以 K/M/G 显示人类可读大小"],["-t","按修改时间从新到旧排序"],["-R","递归列出子目录"]],ex:["ls -lah","ls -lt | head"],kw:"list directory 列表 目录"},
+    {name:"cd",cat:"文件与目录",desc:"切换当前工作目录。",syn:"cd [目录]",flags:[["cd -","返回上一个目录"],["cd ~","进入当前用户家目录"],["cd ..","进入上级目录"],["cd /","进入根目录"]],ex:["cd /var/log","cd -"],kw:"change directory 切换 目录"},
+    {name:"pwd",cat:"文件与目录",desc:"显示当前工作目录的绝对路径。",syn:"pwd [选项]",flags:[["-P","解析符号链接，显示物理路径"],["-L","显示逻辑路径（默认）"]],ex:["pwd","pwd -P"],kw:"print working directory 当前目录 路径"},
+    {name:"cp",cat:"文件与目录",desc:"复制文件或目录，可保留属性并递归复制。",syn:"cp [选项] 源... 目标",flags:[["-r","递归复制目录"],["-a","归档模式，等价于 -dR --preserve=all"],["-i","覆盖前询问"],["-v","显示复制过程"],["-u","仅复制比目标更新的文件"]],ex:["cp -r src/ backup/","cp -av config.yml config.yml.bak"],kw:"copy 复制 拷贝"},
+    {name:"mv",cat:"文件与目录",desc:"移动文件或目录，也用于重命名。",syn:"mv [选项] 源... 目标",flags:[["-i","覆盖前询问"],["-n","不覆盖已有文件"],["-v","显示过程"],["-u","仅移动比目标更新的文件"]],ex:["mv old.txt new.txt","mv -v *.log /var/log/archive/"],kw:"move rename 移动 重命名"},
+    {name:"rm",cat:"文件与目录",desc:"删除文件或目录。",syn:"rm [选项] 文件...",flags:[["-r","递归删除目录"],["-f","强制删除，忽略不存在的文件"],["-i","每个文件删除前询问"],["-v","显示删除过程"]],ex:["rm -i notes.txt","rm -r ./build"],warn:"删除后通常无法恢复。不要在通配符或变量为空时执行 rm -rf；先用 ls 确认目标。",kw:"remove delete 删除"},
+    {name:"mkdir",cat:"文件与目录",desc:"创建目录，可按需创建父目录并设置权限。",syn:"mkdir [选项] 目录...",flags:[["-p","自动创建缺失的父目录"],["-m","按八进制设置权限"],["-v","显示创建过程"]],ex:["mkdir -p project/{src,tests}","mkdir -m 700 secrets"],kw:"make directory 创建 目录"},
+    {name:"touch",cat:"文件与目录",desc:"创建空文件，或更新文件的访问与修改时间。",syn:"touch [选项] 文件...",flags:[["-a","仅更新访问时间"],["-m","仅更新修改时间"],["-c","文件不存在时不创建"],["-t","使用指定时间戳（[[CC]YY]MMDDhhmm[.ss]）"]],ex:["touch new.txt","touch -t 202601010000 stamp"],kw:"create file timestamp 创建 时间戳"},
+    {name:"ln",cat:"文件与目录",desc:"创建硬链接或符号链接。",syn:"ln [选项] 目标 链接名",flags:[["-s","创建符号链接（软链接）"],["-f","强制覆盖已有链接"],["-r","创建相对路径的符号链接"],["-v","显示过程"]],ex:["ln -s /opt/app/current /usr/local/bin/app","ln -sfn /opt/app/v2 /opt/app/current"],kw:"link symbolic 链接 软链"},
+    {name:"find",cat:"文件与目录",desc:"按名称、类型、时间和大小递归查找文件。",syn:"find [路径...] [表达式]",flags:[["-name","按文件名匹配（区分大小写）"],["-type","按类型筛选：f 文件、d 目录、l 链接"],["-size","按大小筛选，如 +100M"],["-mtime","按修改天数筛选，如 -7"],["-exec","对每个结果执行命令"]],ex:['find . -name "*.log" -mtime -7',"find /var/log -type f -size +100M -exec ls -lh {} +"],kw:"search locate 查找 搜索"},
+    {name:"locate",cat:"文件与目录",desc:"从预建数据库快速按路径查找文件。",syn:"locate [选项] 模式",flags:[["-i","忽略大小写"],["-l","限制输出条数"],["-r","使用正则表达式"],["-e","仅显示仍然存在的文件"]],ex:["locate -i nginx.conf","sudo updatedb"],kw:"find file database 查找 数据库"},
+    {name:"which",cat:"文件与目录",desc:"显示命令对应的可执行文件路径。",syn:"which [选项] 命令...",flags:[["-a","列出 PATH 中的所有匹配"],["-s","静默模式，仅检查是否存在"]],ex:["which python3","which -a python3"],kw:"command path 路径 可执行"},
+    {name:"stat",cat:"文件与目录",desc:"显示文件的详细元数据，包括 inode、权限和时间。",syn:"stat [选项] 文件...",flags:[["-c","自定义输出格式"],["-f","显示文件所在文件系统的信息"],["-L","跟随符号链接"],["--printf","类似 -c，但解释转义且不自动换行"]],ex:["stat file.txt","stat -c '%n %s %y' *.log"],kw:"metadata inode 文件信息"},
+    {name:"file",cat:"文件与目录",desc:"通过文件内容判断文件类型，而不只依赖扩展名。",syn:"file [选项] 文件...",flags:[["-b","只输出类型描述"],["-i","输出 MIME 类型"],["-L","跟随符号链接"],["-z","检查压缩文件内部"]],ex:["file archive.bin","file -i photo.jpg"],kw:"type mime 类型"},
+    {name:"tree",cat:"文件与目录",desc:"以树状结构展示目录层级。",syn:"tree [选项] [目录]",flags:[["-L","限制显示层级"],["-a","包含隐藏文件"],["-d","仅显示目录"],["-h","显示人类可读大小"],["-I","排除匹配的路径"]],ex:["tree -L 2","tree -L 1 -d /etc"],kw:"directory tree 目录 树"},
+    {name:"du",cat:"文件与目录",desc:"统计目录或文件占用的磁盘空间。",syn:"du [选项] [路径...]",flags:[["-h","人类可读大小"],["-s","仅输出汇总"],["--max-depth","限制统计深度"],["-a","同时统计文件"],["-x","不跨越文件系统"]],ex:["du -sh *","du -h --max-depth=1 /var | sort -h"],kw:"disk usage size 大小 占用"},
+    {name:"df",cat:"文件与目录",desc:"查看文件系统的磁盘空间与 inode 使用情况。",syn:"df [选项] [文件...]",flags:[["-h","人类可读大小"],["-T","显示文件系统类型"],["-i","查看 inode 使用量"],["-x","排除指定类型"]],ex:["df -hT","df -h /"],kw:"disk free space 磁盘 空间"},
+    {name:"rmdir",cat:"文件与目录",desc:"删除一个或多个空目录。",syn:"rmdir [选项] 目录...",flags:[["-p","递归删除空父目录"],["-v","显示过程"],["--ignore-fail-on-non-empty","忽略非空错误"]],ex:["rmdir empty_dir","rmdir -p a/b/c"],kw:"remove empty directory 删除 空目录"},
+
+    /* ---------- 文本处理 ---------- */
+    {name:"cat",cat:"文本处理",desc:"连接文件并输出到标准输出，也用于快速查看。",syn:"cat [选项] [文件...]",flags:[["-n","给所有行编号"],["-A","显示制表符、行尾等不可见字符"],["-s","压缩连续空行"],["-E","仅在行尾显示 $"]],ex:["cat -n notes.txt","cat part1 part2 > full.txt"],kw:"concatenate print 查看 连接"},
+    {name:"less",cat:"文本处理",desc:"分页浏览文件内容，支持搜索和前后滚动。",syn:"less [选项] 文件",flags:[["-N","显示行号"],["-S","长行不自动换行"],["-R","正确显示颜色转义"],["+F","像 tail -f 一样跟踪文件"]],ex:["less -N /var/log/syslog","less +F app.log"],kw:"pager view 分页 查看"},
+    {name:"head",cat:"文本处理",desc:"输出文件开头部分，默认前 10 行。",syn:"head [选项] [文件...]",flags:[["-n","指定行数"],["-c","指定字节数（支持 1K、1M）"],["-q","多文件时不显示文件名"],["-v","始终显示文件名"]],ex:["head -n 20 access.log","head -c 1M big.bin > chunk"],kw:"first lines 开头 前几行"},
+    {name:"tail",cat:"文本处理",desc:"输出文件末尾，或实时跟踪新增内容。",syn:"tail [选项] [文件...]",flags:[["-n","指定行数"],["-f","持续跟踪新增内容"],["-F","文件轮转后重新打开"],["--pid","进程退出后停止跟踪"]],ex:["tail -n 100 app.log","tail -F app.log"],kw:"last lines follow 末尾 跟踪 日志"},
+    {name:"grep",cat:"文本处理",desc:"按模式搜索文本，支持递归、正则和上下文。",syn:"grep [选项] 模式 [文件...]",flags:[["-i","忽略大小写"],["-r","递归搜索目录"],["-n","显示行号"],["-v","反选不匹配的行"],["-E","使用扩展正则表达式"],["-C","显示匹配前后 N 行"]],ex:['grep -rn "TODO" src/','grep -iE "error|warn" app.log'],kw:"search text regex 搜索 文本 正则"},
+    {name:"sed",cat:"文本处理",desc:"流编辑器，按行进行替换、删除和提取。",syn:"sed [选项] '脚本' [文件...]",flags:[["-i","直接修改文件（可加备份后缀）"],["-n","不自动输出每行"],["-e","指定多个编辑脚本"],["-E","使用扩展正则"]],ex:["sed -n '1,20p' file.txt","sed -i.bak 's/foo/bar/g' config.txt"],kw:"stream edit replace 替换 编辑"},
+    {name:"awk",cat:"文本处理",desc:"按字段处理文本，适合统计、筛选和格式化输出。",syn:"awk [选项] '程序' [文件...]",flags:[["-F","指定字段分隔符"],["-v","在程序前定义变量"],["-f","从文件读取程序"]],ex:["awk -F: '{print $1}' /etc/passwd","awk '{sum += $1} END {print sum}' nums.txt"],kw:"field column text 列 字段 统计"},
+    {name:"sort",cat:"文本处理",desc:"按行排序，可指定字段、数值模式和分隔符。",syn:"sort [选项] [文件...]",flags:[["-n","按数值排序"],["-h","按人类可读大小排序"],["-r","逆序"],["-k","指定排序字段"],["-u","排序并去重"],["-t","指定字段分隔符"]],ex:["sort -n sizes.txt","sort -t: -k3 -n /etc/passwd"],kw:"order sort 排序"},
+    {name:"uniq",cat:"文本处理",desc:"合并相邻重复行，常与 sort 配合统计。",syn:"uniq [选项] [输入 [输出]]",flags:[["-c","在行首显示重复次数"],["-d","仅输出重复行"],["-u","仅输出唯一行"],["-i","忽略大小写"]],ex:["sort access.log | uniq -c | sort -nr | head","sort names.txt | uniq -d"],kw:"unique duplicate 去重 重复"},
+    {name:"cut",cat:"文本处理",desc:"按分隔符或字符位置截取每一行的部分内容。",syn:"cut [选项] [文件...]",flags:[["-d","指定字段分隔符"],["-f","选择字段（如 1,3-5）"],["-c","选择字符位置"],["--complement","输出未选中的部分"]],ex:["cut -d: -f1,7 /etc/passwd","cut -c1-8 log.txt"],kw:"field character extract 切割 字段"},
+    {name:"tr",cat:"文本处理",desc:"转换、压缩或删除字符，通常从标准输入读取。",syn:"tr [选项] 字符集1 [字符集2]",flags:[["-d","删除指定字符"],["-s","压缩连续重复字符"],["-c","使用字符集的补集"],["-t","将字符集1截断到与字符集2等长"]],ex:["tr '[:lower:]' '[:upper:]' < file.txt","tr -d '\\r' < win.txt > unix.txt"],kw:"translate characters 转换 字符"},
+    {name:"wc",cat:"文本处理",desc:"统计行数、单词数、字节数或字符数。",syn:"wc [选项] [文件...]",flags:[["-l","统计行数"],["-w","统计单词数"],["-c","统计字节数"],["-m","统计字符数"],["-L","显示最长行长度"]],ex:["wc -l *.log","find . -type f | wc -l"],kw:"count lines words 统计 行数"},
+    {name:"diff",cat:"文本处理",desc:"逐行比较文件或目录的差异。",syn:"diff [选项] 文件1 文件2",flags:[["-u","输出统一格式补丁"],["-r","递归比较目录"],["-q","仅报告是否不同"],["-w","忽略空白差异"],["-y","并排显示"]],ex:["diff -u old.conf new.conf","diff -rq dirA dirB"],kw:"compare difference 比较 差异"},
+    {name:"tee",cat:"文本处理",desc:"把标准输入同时写到文件和标准输出。",syn:"tee [选项] [文件...]",flags:[["-a","追加而不是覆盖"],["-i","忽略中断信号"],["-p","诊断写入错误但不退出"]],ex:["make 2>&1 | tee build.log","echo hello | sudo tee /etc/motd"],kw:"pipe write 写入 管道"},
+    {name:"xargs",cat:"文本处理",desc:"把标准输入转换为命令行参数，批量执行命令。",syn:"xargs [选项] [命令 [初始参数]]",flags:[["-n","每次传递的参数个数"],["-P","并行进程数"],["-0","以 NUL 分隔输入"],["-I","用占位符替换输入"],["-r","输入为空时不执行"]],ex:['find . -name "*.tmp" -print0 | xargs -0 rm -f',"find . -name '*.log' -print0 | xargs -0 gzip"],kw:"arguments batch parallel 批量 参数"},
+    {name:"nl",cat:"文本处理",desc:"带编号输出文件内容，可控制编号格式。",syn:"nl [选项] [文件...]",flags:[["-ba","所有行都编号"],["-bt","仅非空行编号（默认）"],["-n","编号格式（ln/rn/rz）"],["-w","编号宽度"],["-s","编号与内容的分隔符"]],ex:["nl -ba file.txt","nl -w 3 -s ': ' file.txt"],kw:"line number 行号 编号"},
+    {name:"column",cat:"文本处理",desc:"把输入整理成对齐的表格列。",syn:"column [选项] [文件...]",flags:[["-t","自动确定列宽"],["-s","指定输入分隔符"],["-o","指定输出分隔符"],["-R","右对齐指定列"]],ex:["mount | column -t","column -t -s, data.csv"],kw:"table align 表格 对齐"},
+    {name:"jq",cat:"文本处理",desc:"解析、过滤和格式化 JSON 数据。",syn:"jq [选项] '过滤器' [文件...]",flags:[["-r","输出原始字符串（不带引号）"],["-c","紧凑输出"],["-e","根据结果设置退出码"],["--arg","传入字符串变量"]],ex:["jq . package.json","jq -r '.items[].name' data.json"],kw:"json query 解析 过滤"},
+
+    /* ---------- 权限与用户 ---------- */
+    {name:"chmod",cat:"权限与用户",desc:"修改文件或目录的访问权限。",syn:"chmod [选项] 模式 文件...",flags:[["-R","递归修改"],["-v","显示修改过程"],["--reference","参照另一个文件的权限"],["u+rwX,go-w","符号模式（X 仅对目录或已有执行位生效）"]],ex:["chmod 750 deploy.sh","chmod -R u+rwX,go-w ./shared"],kw:"permission mode 权限 755"},
+    {name:"chown",cat:"权限与用户",desc:"修改文件的所有者和所属组。",syn:"chown [选项] 用户[:组] 文件...",flags:[["-R","递归修改"],["--reference","参照另一个文件的属主"],["-h","修改符号链接本身"],["-v","显示过程"]],ex:["sudo chown -R www-data:www-data /var/www","chown alice:dev report.txt"],kw:"owner group 属主 所有组"},
+    {name:"chgrp",cat:"权限与用户",desc:"修改文件的所属组。",syn:"chgrp [选项] 组 文件...",flags:[["-R","递归修改"],["-v","显示过程"],["--reference","参照其他文件"]],ex:["sudo chgrp -R developers /srv/project"],kw:"group 组 属组"},
+    {name:"umask",cat:"权限与用户",desc:"查看或设置新建文件的默认权限掩码。",syn:"umask [模式]",flags:[["umask","查看当前掩码"],["umask 022","常见默认：文件 644、目录 755"],["umask 027","收紧为文件 640、目录 750"]],ex:["umask","umask 027"],kw:"default permission 默认权限"},
+    {name:"sudo",cat:"权限与用户",desc:"以其他用户（默认 root）身份执行命令。",syn:"sudo [选项] 命令",flags:[["-u","指定目标用户"],["-i","启动目标用户的登录 shell"],["-l","列出允许执行的命令"],["-E","保留环境变量"],["-k","立即失效缓存的凭证"]],ex:["sudo systemctl restart nginx","sudo -u postgres psql"],kw:"root privilege 提权 管理员"},
+    {name:"su",cat:"权限与用户",desc:"切换到另一个用户，或以其身份执行命令。",syn:"su [选项] [用户]",flags:[["-","启动登录 shell 并加载目标用户环境"],["-c","执行单条命令后退出"],["-s","指定 shell"]],ex:["su - deploy","su -c 'systemctl status nginx' root"],kw:"switch user 切换用户"},
+    {name:"passwd",cat:"权限与用户",desc:"修改用户密码或管理密码状态。",syn:"passwd [选项] [用户]",flags:[["-l","锁定账户密码"],["-u","解锁账户"],["-e","强制密码下次登录时过期"],["-d","删除密码（谨慎使用）"],["-S","查看密码状态"]],ex:["passwd","sudo passwd -l guest"],kw:"password 密码"},
+    {name:"useradd",cat:"权限与用户",desc:"创建新的系统用户。",syn:"useradd [选项] 用户名",flags:[["-m","创建家目录"],["-s","指定登录 shell"],["-G","加入附加组"],["-c","添加注释"],["-e","设置账户过期日期"]],ex:["sudo useradd -m -s /bin/bash alice","sudo useradd -m -G sudo,devops bob"],kw:"add user 新建用户"},
+    {name:"usermod",cat:"权限与用户",desc:"修改现有用户的属性与组成员关系。",syn:"usermod [选项] 用户名",flags:[["-aG","追加附加组（-a 必须与 -G 同用）"],["-s","修改 shell"],["-L","锁定账户"],["-U","解锁账户"],["-d","修改家目录"]],ex:["sudo usermod -aG docker alice","sudo usermod -s /usr/bin/zsh alice"],kw:"modify user 修改用户 组"},
+    {name:"userdel",cat:"权限与用户",desc:"删除用户账户。",syn:"userdel [选项] 用户名",flags:[["-r","同时删除家目录和邮件 spool"],["-f","强制删除（即使已登录）"]],ex:["sudo userdel -r olduser"],warn:"删除前先转移或备份该用户的数据；-r 会直接删除家目录。",kw:"delete user 删除用户"},
+    {name:"id",cat:"权限与用户",desc:"显示用户的 UID、GID 和所属组。",syn:"id [选项] [用户]",flags:[["-u","仅显示 UID"],["-g","仅显示主 GID"],["-G","显示所有组 ID"],["-n","显示名称而非数字"]],ex:["id","id -nG alice"],kw:"uid gid groups 用户 组"},
+    {name:"whoami",cat:"权限与用户",desc:"显示当前有效用户的名称。",syn:"whoami",flags:[],ex:["whoami","sudo whoami"],kw:"current user 当前用户"},
+    {name:"groups",cat:"权限与用户",desc:"查看用户所属的所有组。",syn:"groups [用户...]",flags:[],ex:["groups","groups alice"],kw:"group membership 组 成员"},
+
+    /* ---------- 进程管理 ---------- */
+    {name:"ps",cat:"进程管理",desc:"查看当前进程快照，可自定义列和排序。",syn:"ps [选项]",flags:[["aux","BSD 风格：所有进程、用户格式"],["-ef","System V 风格：所有进程、完整格式"],["-o","自定义输出列"],["--sort","按指定列排序"]],ex:["ps aux | head","ps -eo pid,ppid,cmd --sort=-%mem | head"],kw:"process list 进程 列表"},
+    {name:"top",cat:"进程管理",desc:"实时显示进程、CPU 和内存使用情况。",syn:"top [选项]",flags:[["-p","仅监控指定 PID"],["-u","仅显示指定用户"],["-b","批处理模式"],["-n","刷新次数"],["P / M","交互键：按 CPU / 内存排序"]],ex:["top -p 1234","top -b -n1 | head -20"],kw:"monitor cpu memory 监控 性能"},
+    {name:"htop",cat:"进程管理",desc:"更友好的交互式进程查看器，支持鼠标和功能键。",syn:"htop [选项]",flags:[["-u","仅显示指定用户"],["-p","监控指定 PID"],["-d","设置刷新间隔（十分之一秒）"],["-t","显示进程树"]],ex:["htop","htop -u www-data"],kw:"process monitor 进程 监控"},
+    {name:"pgrep",cat:"进程管理",desc:"按进程名或完整命令行查找 PID。",syn:"pgrep [选项] 模式",flags:[["-f","匹配完整命令行"],["-a","同时显示命令行"],["-u","按用户筛选"],["-n","仅返回最新进程"],["-c","只输出匹配数量"]],ex:["pgrep -af nginx","pgrep -u www-data"],kw:"find process pid 查找 进程"},
+    {name:"pkill",cat:"进程管理",desc:"按名称或命令行向匹配进程发送信号。",syn:"pkill [选项] 模式",flags:[["-f","匹配完整命令行"],["-u","按用户筛选"],["-9","发送 SIGKILL"],["-HUP","发送 SIGHUP"],["-e","显示被终止的进程"]],ex:['pkill -f "node server.js"',"pkill -HUP nginx"],warn:"pkill 的匹配范围可能比预期大，先用 pgrep 相同参数确认目标。",kw:"kill process signal 终止 进程"},
+    {name:"kill",cat:"进程管理",desc:"向指定 PID 发送信号，默认 TERM。",syn:"kill [-信号] PID...",flags:[["-l","列出所有信号名称"],["-15 / -TERM","请求进程正常退出（默认）"],["-9 / -KILL","强制终止"],["-HUP","重载部分服务配置"]],ex:["kill 1234","kill -TERM 1234"],kw:"signal terminate 信号 终止"},
+    {name:"jobs",cat:"进程管理",desc:"列出当前 shell 中的后台作业。",syn:"jobs [选项]",flags:[["-l","同时显示 PID"],["-p","仅显示进程组"],["-r","仅运行中的作业"],["-s","仅已停止的作业"]],ex:["jobs -l","sleep 100 & jobs"],kw:"background shell 后台 作业"},
+    {name:"fg",cat:"进程管理",desc:"把后台或已停止的作业切换到前台。",syn:"fg [%作业号]",flags:[["%1","切换到 1 号作业"],["%%","切换到最近的作业"]],ex:["fg","fg %1"],kw:"foreground 前台 作业"},
+    {name:"bg",cat:"进程管理",desc:"让已停止的作业在后台继续运行。",syn:"bg [%作业号]",flags:[["%1","让 1 号作业在后台继续"],["%%","操作最近的作业"]],ex:["bg","bg %1"],kw:"background resume 后台 继续"},
+    {name:"nohup",cat:"进程管理",desc:"让命令忽略挂断信号，退出终端后继续运行。",syn:"nohup 命令 [参数...] [&]",flags:[["&","放到后台运行"],["默认输出","stdout 写入 nohup.out（可重定向）"]],ex:["nohup ./server > server.log 2>&1 &"],kw:"persistent background 后台 常驻"},
+    {name:"nice",cat:"进程管理",desc:"以指定调度优先级启动命令。",syn:"nice [-n 增量] 命令 [参数...]",flags:[["-n","优先级增量（-20 最高，19 最低）"],["默认","增量为 10；普通用户只能调低优先级"]],ex:["nice -n 10 tar czf backup.tar.gz ./data","nice -n 19 make -j4"],kw:"priority 优先级"},
+    {name:"renice",cat:"进程管理",desc:"调整正在运行进程的调度优先级。",syn:"renice [-n] 优先级 [-p PID] [-u 用户]",flags:[["-n","新的 nice 值（-20 到 19）"],["-p","指定 PID（默认）"],["-u","调整指定用户的所有进程"]],ex:["sudo renice -n 5 -p 1234","sudo renice -n 10 -u backup"],kw:"priority 优先级"},
+    {name:"watch",cat:"进程管理",desc:"周期性重复执行命令并全屏显示结果。",syn:"watch [选项] 命令",flags:[["-n","设置刷新间隔秒数"],["-d","高亮输出差异"],["-t","不显示顶部标题"],["-g","输出变化时退出"]],ex:["watch -n 2 'df -h'","watch -d -n 1 date"],kw:"repeat monitor 重复 监控"},
+    {name:"timeout",cat:"进程管理",desc:"限制命令的最长运行时间。",syn:"timeout [选项] 时长 命令 [参数...]",flags:[["-s","超时后发送的信号（默认 TERM）"],["-k","超过时长后再等待多久发送 KILL"],["--preserve-status","保留命令退出码"],["时长后缀","支持 s、m、h、d"]],ex:["timeout 30s ./slow-task","timeout -s KILL 10s ping example.com"],kw:"time limit 超时 限制"},
+    {name:"lsof",cat:"进程管理",desc:"列出进程打开的文件、端口和网络连接。",syn:"lsof [选项] [文件...]",flags:[["-i","按网络地址或端口筛选"],["-p","按 PID 筛选"],["-u","按用户筛选"],["+D","递归查找目录下被打开的文件"],["-n","不解析主机名"]],ex:["sudo lsof -i :8080","lsof -p 1234"],kw:"open files port 端口 文件"},
+    {name:"strace",cat:"进程管理",desc:"跟踪进程的系统调用和信号，用于排障。",syn:"strace [选项] [命令 | -p PID]",flags:[["-p","附加到运行中的 PID"],["-f","跟踪子进程"],["-e","过滤调用类型（如 trace=network）"],["-c","统计系统调用耗时"],["-s","设置字符串显示长度"]],ex:["strace -f -e trace=network ./app","sudo strace -p 1234"],kw:"syscall debug 系统调用 调试"},
+
+    /* ---------- 服务与系统 ---------- */
+    {name:"systemctl",cat:"服务与系统",desc:"管理 systemd 服务、目标单元和开机启动项。",syn:"systemctl [选项] 子命令 [单元]",flags:[["start / stop / restart","启动、停止、重启服务"],["status","查看状态与最近日志"],["enable / disable","设置或取消开机自启"],["--now","与 enable/disable 组合立即生效"],["list-units","列出已加载单元"]],ex:["sudo systemctl restart nginx","systemctl --no-pager status ssh","sudo systemctl enable --now docker"],kw:"service systemd 服务 开机"},
+    {name:"journalctl",cat:"服务与系统",desc:"查看 systemd 日志，可按服务、时间和优先级筛选。",syn:"journalctl [选项]",flags:[["-u","限定指定服务单元"],["-f","持续跟踪新日志"],["-b","查看本次启动的日志"],["--since","按时间过滤"],["-p","按优先级过滤（如 err）"],["--disk-usage","查看日志占用"]],ex:["journalctl -u nginx -f",'journalctl --since "1 hour ago" -p err'],kw:"logs systemd 日志"},
+    {name:"crontab",cat:"服务与系统",desc:"管理当前用户的定时任务。",syn:"crontab [-u 用户] [-e | -l | -r]",flags:[["-e","编辑定时任务"],["-l","列出定时任务"],["-r","删除所有定时任务（谨慎）"],["-u","操作指定用户的任务"]],ex:["crontab -e","crontab -l"],warn:"crontab -r 会删除当前用户的全部定时任务且没有确认提示。",kw:"cron schedule 定时任务"},
+    {name:"dmesg",cat:"服务与系统",desc:"查看内核环形缓冲区消息，常用于硬件与驱动排障。",syn:"dmesg [选项]",flags:[["-T","显示人类可读时间"],["-w","持续跟踪新消息"],["-l / --level","按日志级别过滤"],["-c","读取后清空缓冲区"]],ex:["sudo dmesg -T | tail -30","dmesg -w"],kw:"kernel hardware 内核 硬件"},
+    {name:"free",cat:"服务与系统",desc:"显示内存与交换分区的使用情况。",syn:"free [选项]",flags:[["-h","人类可读单位"],["-s","按秒持续刷新"],["-t","增加总计行"],["-w","区分 buffers 与 cache"]],ex:["free -h","free -h -s 2"],kw:"memory swap 内存 交换"},
+    {name:"uname",cat:"服务与系统",desc:"显示内核与系统架构信息。",syn:"uname [选项]",flags:[["-a","显示所有信息"],["-r","仅内核版本"],["-m","仅硬件架构"],["-s","仅内核名称"]],ex:["uname -a","uname -r"],kw:"kernel arch 内核 架构"},
+    {name:"uptime",cat:"服务与系统",desc:"显示系统运行时间、登录用户数和平均负载。",syn:"uptime [选项]",flags:[["-p","以人类可读形式显示运行时长"],["-s","显示系统启动时间"]],ex:["uptime","uptime -p"],kw:"load average 负载 运行时间"},
+    {name:"date",cat:"服务与系统",desc:"显示或格式化日期时间，也可解析时间字符串。",syn:"date [选项] [+格式]",flags:[["-u","使用 UTC"],["-d","解析指定的日期字符串"],["+格式","自定义输出（%F 日期、%T 时间）"],["-Iseconds","ISO 8601 格式"]],ex:["date '+%F %T'","date -d 'next monday' '+%F'"],kw:"time format 时间 日期"},
+    {name:"env",cat:"服务与系统",desc:"显示环境变量，或在修改后的环境中运行命令。",syn:"env [选项] [变量=值...] [命令]",flags:[["-u","运行时移除指定变量"],["变量=值 命令","为单次命令设置变量"]],ex:["env | sort","env DEBUG=1 ./app"],kw:"environment variable 环境变量"},
+    {name:"history",cat:"服务与系统",desc:"查看或复用当前 shell 的命令历史。",syn:"history [数量]",flags:[["!!","重复上一条命令"],["!123","重复历史编号 123"],["!前缀","重复最近以该前缀开头的命令"],["-c","清空当前会话历史"]],ex:["history 20","!123"],kw:"shell history 历史 命令"},
+    {name:"ulimit",cat:"服务与系统",desc:"查看或设置当前 shell 的资源上限。",syn:"ulimit [选项] [值]",flags:[["-a","显示所有限制"],["-n","打开文件描述符上限"],["-u","进程数上限"],["-s","栈大小（KB）"],["-c","core 文件大小"]],ex:["ulimit -a","ulimit -n 4096"],kw:"resource limits 限制 资源"},
+    {name:"cal",cat:"服务与系统",desc:"在终端显示日历。",syn:"cal [选项] [月] [年]",flags:[["-3","显示上月、当月、下月"],["-y","显示全年"],["-m","以星期一作为一周开始"],["-A / -B","显示前后月份"]],ex:["cal","cal -3 2026"],kw:"calendar 日历"},
+
+    /* ---------- 网络 ---------- */
+    {name:"ip",cat:"网络",desc:"查看和配置网络接口、地址与路由。",syn:"ip [对象] [命令]",flags:[["-br","简要输出"],["a / addr","查看或管理地址"],["r / route","查看或管理路由"],["link","管理链路状态"],["neigh","查看 ARP 与邻居表"]],ex:["ip -br a","ip route get 1.1.1.1"],kw:"network interface route 网络 路由"},
+    {name:"ping",cat:"网络",desc:"测试到目标主机的 ICMP 连通性与延迟。",syn:"ping [选项] 主机",flags:[["-c","发送次数"],["-i","发送间隔秒数"],["-W","等待响应秒数"],["-s","数据包大小"],["-4 / -6","指定协议"]],ex:["ping -c 4 1.1.1.1","ping -c 3 -i 0.2 example.com"],kw:"icmp connectivity 连通性 延迟"},
+    {name:"ss",cat:"网络",desc:"查看套接字、监听端口和网络连接。",syn:"ss [选项] [过滤条件]",flags:[["-t","TCP"],["-u","UDP"],["-l","仅监听状态"],["-n","不解析服务名"],["-p","显示进程（需权限）"],["state established","按连接状态过滤"]],ex:["ss -tulpn","ss -tan state established"],kw:"socket port netstat 端口 连接"},
+    {name:"curl",cat:"网络",desc:"通过 URL 传输数据，常用于 HTTP 接口调试与下载。",syn:"curl [选项] URL",flags:[["-I","仅获取响应头"],["-L","跟随重定向"],["-o","保存到文件"],["-O","使用远程文件名保存"],["-s","静默模式"],["-f","HTTP 错误时失败"],["-X","指定请求方法"]],ex:["curl -I https://example.com","curl -fsSL https://example.com/file -o file"],kw:"http api download 请求 下载"},
+    {name:"wget",cat:"网络",desc:"从网络下载文件，支持断点续传和递归抓取。",syn:"wget [选项] URL...",flags:[["-c","断点续传"],["-O","指定输出文件名"],["-q","静默模式"],["-r","递归下载"],["--limit-rate","限制下载速度"]],ex:["wget -c https://example.com/big.iso","wget -qO- https://example.com"],kw:"download http 下载"},
+    {name:"ssh",cat:"网络",desc:"登录远程主机，或建立加密隧道执行命令。",syn:"ssh [选项] [用户@]主机 [命令]",flags:[["-p","指定端口"],["-i","指定私钥"],["-L","本地端口转发"],["-R","远程端口转发"],["-N","不执行远程命令"],["-J","通过跳板机连接"]],ex:["ssh -i ~/.ssh/id_ed25519 user@host","ssh -L 8080:localhost:80 user@host"],kw:"remote login tunnel 远程 隧道"},
+    {name:"scp",cat:"网络",desc:"通过 SSH 安全复制文件。",syn:"scp [选项] 源 目标",flags:[["-r","递归复制目录"],["-P","指定端口（大写）"],["-i","指定私钥"],["-C","启用压缩"],["-p","保留时间戳与权限"]],ex:["scp -r ./dist user@host:/var/www/","scp -P 2222 file user@host:/tmp/"],kw:"copy ssh 复制 远程"},
+    {name:"rsync",cat:"网络",desc:"增量同步文件和目录，支持远程传输与删除镜像。",syn:"rsync [选项] 源 目标",flags:[["-a","归档模式（保留权限、时间、链接）"],["-v","显示过程"],["-z","传输时压缩"],["-P","显示进度并支持续传"],["--delete","删除目标中源已不存在的文件"],["-n","试运行"]],ex:["rsync -avz --progress ./src/ user@host:/srv/app/","rsync -avn --delete ./site/ /backup/site/"],kw:"sync backup 同步 备份 增量"},
+    {name:"nc",cat:"网络",desc:"netcat：读写 TCP/UDP 连接，用于连通性测试和调试。",syn:"nc [选项] 主机 端口",flags:[["-l","监听模式"],["-z","扫描模式，不发送数据"],["-v","显示详细过程"],["-u","使用 UDP"],["-w","设置超时秒数"]],ex:["nc -zv host 22","nc -l 9000"],kw:"netcat tcp udp 端口 测试"},
+    {name:"dig",cat:"网络",desc:"查询 DNS 记录，比 nslookup 提供更完整的细节。",syn:"dig [@DNS服务器] 域名 [类型]",flags:[["+short","仅输出结果"],["@服务器","指定 DNS 服务器"],["-t","指定记录类型"],["+trace","跟踪完整解析链"],["+noall +answer","精简应答"]],ex:["dig +short example.com","dig @1.1.1.1 example.com MX"],kw:"dns query 域名 解析"},
+    {name:"traceroute",cat:"网络",desc:"显示数据包到目标主机所经过的路由跳点。",syn:"traceroute [选项] 主机",flags:[["-n","不解析主机名"],["-I","使用 ICMP"],["-T","使用 TCP"],["-m","最大跳数"],["-w","等待响应秒数"]],ex:["traceroute -n 1.1.1.1","traceroute -I example.com"],kw:"route hops 路由 跳点"},
+    {name:"tcpdump",cat:"网络",desc:"抓取并分析网络数据包。",syn:"tcpdump [选项] [过滤表达式]",flags:[["-i","指定网卡（any 表示全部）"],["-n","不解析主机与服务名"],["-c","抓取指定数量后退出"],["-w","写入 pcap 文件"],["-A","以 ASCII 显示载荷"],["port","按端口过滤"]],ex:["sudo tcpdump -i any -n port 443","sudo tcpdump -i eth0 -w cap.pcap"],kw:"packet capture 抓包 网络"},
+    {name:"ufw",cat:"网络",desc:"Ubuntu/Debian 上简洁的防火墙前端。",syn:"ufw [子命令] [规则]",flags:[["allow / deny","允许或拒绝规则"],["status","查看规则与状态"],["enable / disable","启用或停用防火墙"],["delete","删除规则"],["status numbered","显示带编号的规则"]],ex:["sudo ufw allow 22/tcp","sudo ufw status numbered"],warn:"修改远程主机的防火墙前，确保已放行 SSH 端口，否则可能断开连接。",kw:"firewall 防火墙 端口"},
+    {name:"nmcli",cat:"网络",desc:"通过命令行管理 NetworkManager 网络连接。",syn:"nmcli [对象] [命令]",flags:[["device wifi list","扫描 Wi-Fi"],["connection show","查看连接"],["connection up","启用连接"],["connection modify","修改配置"],["-t","脚本友好输出"]],ex:["nmcli device wifi list","nmcli connection up 'Wired connection 1'"],kw:"networkmanager wifi 网络 无线"},
+
+    /* ---------- 压缩归档 ---------- */
+    {name:"tar",cat:"压缩归档",desc:"打包或解包归档文件，可结合 gzip/xz 压缩。",syn:"tar [选项] [归档] [文件...]",flags:[["-c","创建归档"],["-x","解包"],["-t","列出内容"],["-z","gzip 压缩"],["-J","xz 压缩"],["-f","指定归档文件名"],["-v","显示过程"],["-C","切换到指定目录"]],ex:["tar -czvf backup.tar.gz ./project","tar -xzf archive.tar.gz -C /opt"],kw:"archive compress 打包 压缩"},
+    {name:"gzip",cat:"压缩归档",desc:"用 gzip 压缩或解压单个文件。",syn:"gzip [选项] [文件...]",flags:[["-k","保留原文件"],["-d","解压"],["-9","最高压缩级别"],["-l","查看压缩文件信息"],["-c","输出到标准输出"]],ex:["gzip -k app.log","gzip -d app.log.gz"],kw:"compress decompress 压缩 解压"},
+    {name:"gunzip",cat:"压缩归档",desc:"解压 .gz 文件，等价于 gzip -d。",syn:"gunzip [选项] [文件...]",flags:[["-k","保留压缩文件"],["-l","列出压缩信息"],["-c","解压到标准输出"],["-t","测试压缩文件完整性"]],ex:["gunzip -k backup.sql.gz","gunzip -c archive.gz > archive"],kw:"decompress 解压"},
+    {name:"xz",cat:"压缩归档",desc:"高压缩比的 xz 压缩工具，适合长期归档。",syn:"xz [选项] [文件...]",flags:[["-k","保留原文件"],["-d","解压"],["-9","最高压缩级别"],["-T","使用多线程（0 为全部核心）"],["-l","查看压缩信息"]],ex:["xz -9 -T0 big.sql","xz -dk big.sql.xz"],kw:"compress 压缩 高压缩"},
+    {name:"zstd",cat:"压缩归档",desc:"高速度的 zstd 压缩工具，兼顾速度与压缩比。",syn:"zstd [选项] [文件...]",flags:[["-T0","使用全部核心"],["-19","高压缩级别"],["-d","解压"],["--rm","压缩成功后删除源文件"],["-l","查看信息"]],ex:["zstd -T0 -19 backup.tar","zstd -d backup.tar.zst"],kw:"compress 压缩 速度"},
+    {name:"zip",cat:"压缩归档",desc:"创建通用 ZIP 归档，可递归打包目录。",syn:"zip [选项] 归档.zip 文件...",flags:[["-r","递归打包目录"],["-9","最高压缩级别"],["-e","加密（交互输入密码）"],["-x","排除文件"],["-q","静默模式"]],ex:["zip -r site.zip ./site","zip -9 -r logs.zip *.log"],kw:"archive compress 压缩 打包"},
+    {name:"unzip",cat:"压缩归档",desc:"查看或解压 ZIP 归档。",syn:"unzip [选项] 归档.zip [文件...]",flags:[["-l","列出内容"],["-d","指定解压目录"],["-o","覆盖已有文件"],["-n","不覆盖已有文件"],["-q","静默模式"]],ex:["unzip site.zip -d /var/www","unzip -l archive.zip"],kw:"extract zip 解压 查看"},
+
+    /* ---------- 磁盘存储 ---------- */
+    {name:"mount",cat:"磁盘存储",desc:"挂载文件系统、设备或目录。",syn:"mount [选项] 设备 挂载点",flags:[["-t","指定文件系统类型"],["-o","指定挂载选项（如 ro、noexec）"],["-a","挂载 fstab 中所有条目"],["--bind","绑定挂载目录"],["-L","按卷标挂载"]],ex:["sudo mount /dev/sdb1 /mnt/usb","sudo mount -o ro /dev/sdb1 /mnt/usb"],kw:"filesystem attach 挂载 文件系统"},
+    {name:"umount",cat:"磁盘存储",desc:"卸载已挂载的文件系统。",syn:"umount [选项] 设备|挂载点",flags:[["-l","延迟卸载"],["-f","强制卸载"],["-R","递归卸载子挂载"],["-v","显示过程"]],ex:["sudo umount /mnt/usb","sudo umount -l /mnt/usb"],kw:"unmount detach 卸载"},
+    {name:"lsblk",cat:"磁盘存储",desc:"以树状列表显示块设备和分区信息。",syn:"lsblk [选项] [设备...]",flags:[["-f","显示文件系统、UUID 和挂载点"],["-o","自定义输出列"],["-p","显示完整设备路径"],["-d","不显示分区"],["-J","JSON 输出"]],ex:["lsblk -f","lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT"],kw:"block device disk 磁盘 分区"},
+    {name:"fdisk",cat:"磁盘存储",desc:"查看或交互式编辑磁盘分区表。",syn:"fdisk [选项] 设备",flags:[["-l","列出分区表"],["-u","以扇区显示（默认）"],["p / n / d","打印、新建、删除分区"],["w / q","写入并退出 / 不保存退出"]],ex:["sudo fdisk -l","sudo fdisk /dev/sdb"],warn:"分区操作会改写磁盘元数据。执行前确认设备名，并备份重要数据。",kw:"partition disk 分区 磁盘"},
+    {name:"mkfs",cat:"磁盘存储",desc:"在分区上创建文件系统（格式化）。",syn:"mkfs [选项] -t 类型 设备",flags:[["-t","指定文件系统类型（ext4/xfs 等）"],["-L","设置卷标"],["-F","强制创建（部分类型支持）"]],ex:["sudo mkfs.ext4 -L data /dev/sdb1","sudo mkfs.xfs /dev/sdb1"],warn:"格式化会清除目标分区的全部数据。务必确认设备路径。",kw:"format filesystem 格式化 文件系统"},
+    {name:"fsck",cat:"磁盘存储",desc:"检查并修复文件系统错误。",syn:"fsck [选项] 设备",flags:[["-n","只检查不修改"],["-y","自动回答 yes"],["-f","强制检查"],["-t","指定文件系统类型"],["-C","显示进度"]],ex:["sudo fsck -n /dev/sdb1","sudo fsck -f /dev/sdb1"],warn:"通常应在卸载文件系统后运行；对已挂载的可写文件系统检查可能造成损坏。",kw:"check repair 检查 修复"},
+    {name:"blkid",cat:"磁盘存储",desc:"显示块设备的 UUID、卷标和文件系统类型。",syn:"blkid [选项] [设备...]",flags:[["-s","仅显示指定标签"],["-o","指定输出格式"],["-L","按卷标查找设备"],["-U","按 UUID 查找设备"]],ex:["sudo blkid","sudo blkid /dev/sdb1"],kw:"uuid label 标识 卷标"},
+    {name:"dd",cat:"磁盘存储",desc:"按块复制数据，可用于写镜像和测试 IO。",syn:"dd if=输入 of=输出 [bs=块大小] [status=progress]",flags:[["if=","输入文件或设备"],["of=","输出文件或设备"],["bs=","块大小"],["status=progress","显示进度"],["conv=fsync","结束时刷盘"]],ex:["sudo dd if=image.iso of=/dev/sdX bs=4M status=progress conv=fsync","dd if=/dev/zero of=test.bin bs=1M count=100"],warn:"of= 指向的磁盘或分区会被原样覆写。确认设备名（如 /dev/sdX）无误后再执行。",kw:"image raw copy 镜像 复制"},
+    {name:"sync",cat:"磁盘存储",desc:"把内存中的脏数据刷写到磁盘。",syn:"sync [选项] [文件...]",flags:[["-f","刷写指定文件的数据与元数据"],["-d","仅刷写文件数据"]],ex:["sync","sync -f ./important.db"],kw:"flush disk 缓冲 刷盘"},
+    {name:"swapon",cat:"磁盘存储",desc:"启用交换分区或交换文件，并查看状态。",syn:"swapon [选项] [设备|文件]",flags:[["--show","显示当前交换空间"],["-a","启用 fstab 中所有交换项"],["-s","摘要显示（旧式）"],["-p","设置优先级"]],ex:["swapon --show","sudo swapon /swapfile"],kw:"swap 交换 分区"},
+
+    /* ---------- 包管理 ---------- */
+    {name:"apt",cat:"包管理",desc:"Debian/Ubuntu 的软件包管理高层工具。",syn:"apt [子命令] [包名...]",flags:[["update","更新软件包索引"],["upgrade","升级已安装的软件包"],["install","安装包"],["remove / purge","删除包；purge 同时删除配置"],["search","搜索软件包"],["show","查看包详情"]],ex:["sudo apt update && sudo apt upgrade -y","sudo apt install -y curl","apt search nginx"],kw:"package debian ubuntu 软件包 安装"},
+    {name:"dpkg",cat:"包管理",desc:"Debian 系统的底层 .deb 包管理工具。",syn:"dpkg [选项] [包/文件]",flags:[["-i","安装 .deb 文件"],["-r","删除包"],["-l","列出已安装包"],["-L","列出包内文件"],["-S","查找文件属于哪个包"]],ex:["sudo dpkg -i package.deb","dpkg -l | grep nginx"],kw:"deb package 包 安装"},
+    {name:"dnf",cat:"包管理",desc:"Fedora/RHEL 8+ 的软件包管理器。",syn:"dnf [选项] 子命令 [包...]",flags:[["install","安装"],["remove","删除"],["upgrade","升级"],["search","搜索"],["info","查看详情"],["provides","查找提供某文件的包"],["-y","自动确认"]],ex:["sudo dnf install -y nginx","dnf search ripgrep"],kw:"package fedora rhel 软件包 安装"},
+    {name:"rpm",cat:"包管理",desc:"RHEL 系底层 RPM 包查询与安装工具。",syn:"rpm [选项] [包/文件]",flags:[["-qa","列出所有已安装包"],["-qi","查看包信息"],["-ql","列出包内文件"],["-ivh","安装并显示进度（本地 rpm 文件）"],["-qf","查询文件所属包"],["-e","卸载包"]],ex:["rpm -qi nginx","rpm -ql nginx"],kw:"package rhel 包 查询"},
+    {name:"pacman",cat:"包管理",desc:"Arch Linux 的包管理器。",syn:"pacman [选项] [包...]",flags:[["-S","安装包"],["-Syu","同步数据库并完整升级"],["-R","删除包"],["-Rs","同时删除无用依赖"],["-Q","查询已安装包"],["-Ss","搜索仓库"]],ex:["sudo pacman -Syu","pacman -Ss neovim"],kw:"arch package 包 安装"},
+    {name:"zypper",cat:"包管理",desc:"openSUSE 的软件包与仓库管理工具。",syn:"zypper [子命令] [包...]",flags:[["refresh","刷新仓库"],["install","安装"],["remove","删除"],["search","搜索"],["update","更新"],["dup","完整发行版升级"]],ex:["sudo zypper refresh","sudo zypper install nginx"],kw:"opensuse package 包 安装"},
+    {name:"snap",cat:"包管理",desc:"安装和管理 Canonical Snap 打包的应用。",syn:"snap [子命令] [包...]",flags:[["list","列出已安装 snap"],["install","安装"],["remove","删除"],["refresh","更新"],["info","查看详情"],["--classic","使用经典权限模式"]],ex:["snap list","sudo snap install code --classic"],kw:"package snap 软件包 安装"},
+    {name:"flatpak",cat:"包管理",desc:"跨发行版的 Flatpak 应用管理工具。",syn:"flatpak [子命令] [应用ID]",flags:[["remote","管理仓库"],["install","安装应用"],["list","列出已安装"],["update","更新"],["uninstall","卸载"],["run","运行应用"]],ex:["flatpak install flathub org.gimp.GIMP","flatpak list"],kw:"package flatpak 应用 安装"},
+
+    /* ---------- 终端与其他 ---------- */
+    {name:"man",cat:"终端与其他",desc:"查看命令、系统调用和配置文件的手册页。",syn:"man [章节] 主题",flags:[["-k","按关键词搜索手册（同 apropos）"],["-f","显示简短描述（同 whatis）"],["-a","显示所有匹配章节"],["-P","指定分页器"]],ex:["man 5 passwd","man -k network"],kw:"manual help 手册 帮助"},
+    {name:"apropos",cat:"终端与其他",desc:"按关键词搜索手册页描述。",syn:"apropos [选项] 关键词...",flags:[["-s","限定手册章节"],["-e","精确匹配关键词"],["-r","使用正则表达式"]],ex:["apropos ssh","apropos -s 1 copy"],kw:"manual search 搜索 手册"},
+    {name:"type",cat:"终端与其他",desc:"显示命令在 shell 中如何解析。",syn:"type [选项] 命令...",flags:[["-a","显示所有匹配路径"],["-t","仅输出类型（alias/builtin/file）"],["-p","若为文件则输出路径"]],ex:["type -a python3","type ll"],kw:"command lookup shell 命令 类型"},
+    {name:"alias",cat:"终端与其他",desc:"查看或定义当前 shell 的命令别名。",syn:"alias [名称[=值]]",flags:[["alias","列出所有别名"],["alias ll='ls -lah'","定义别名（写入 ~/.bashrc 可持久化）"],["unalias 名称","删除别名"]],ex:["alias ll='ls -lah'","alias | grep git"],kw:"shortcut shell 别名 快捷"},
+    {name:"export",cat:"终端与其他",desc:"把变量导出为子进程可见的环境变量。",syn:"export [变量[=值]...]",flags:[["NAME=value","设置并导出变量"],["-p","列出已导出的变量"],["-n","取消导出但保留变量"]],ex:['export PATH="$HOME/bin:$PATH"',"export EDITOR=vim"],kw:"environment shell 环境变量 导出"},
+    {name:"source",cat:"终端与其他",desc:"在当前 shell 中执行脚本，使变量和函数生效。",syn:"source 文件 [参数...]",flags:[["source ~/.bashrc","重新加载配置"],["source .env","加载环境变量（需符合 shell 语法）"],[". 文件","source 的标准简写"]],ex:["source ~/.bashrc",". .env"],kw:"load shell 加载 配置"},
+    {name:"echo",cat:"终端与其他",desc:"输出文本或变量值到标准输出。",syn:"echo [选项] [字符串...]",flags:[["-n","不输出末尾换行"],["-e","解释反斜杠转义（如换行、制表符）"],["-E","禁用转义解释（默认）"],["引号","双引号内变量展开，单引号内不展开"]],ex:['echo "$PATH"',"echo -e 'a\\nb'"],kw:"print output 输出 打印"},
+    {name:"printf",cat:"终端与其他",desc:"按格式字符串输出，行为比 echo 更可预测。",syn:"printf 格式 [参数...]",flags:[["%s","按字符串输出参数"],["%d","按整数输出"],["%q","shell 安全的转义输出"],["转义","格式中的转义会被解释"]],ex:["printf '%s\\n' one two","printf '%-10s %s\\n' name value"],kw:"format print 格式化 输出"},
+    {name:"sha256sum",cat:"终端与其他",desc:"计算或校验文件的 SHA-256 摘要。",syn:"sha256sum [选项] [文件...]",flags:[["-c","按校验文件核对"],["-b","二进制模式"],["--tag","BSD 风格输出"],["--quiet","校验时仅显示失败项"]],ex:["sha256sum file.iso","sha256sum -c SHA256SUMS"],kw:"checksum hash 校验 摘要"},
+    {name:"base64",cat:"终端与其他",desc:"对数据进行 Base64 编码或解码。",syn:"base64 [选项] [文件]",flags:[["-d","解码"],["-w","指定换行宽度（0 不换行）"],["-i","忽略解码时的非字母字符"]],ex:["echo -n 'hello' | base64","base64 -d data.b64 > out.bin"],kw:"encode decode 编码 解码"},
+    {name:"openssl",cat:"终端与其他",desc:"加密工具箱：生成随机数、查看证书、测试 TLS。",syn:"openssl 子命令 [选项]",flags:[["rand","生成随机数据"],["s_client","建立 TLS 客户端连接"],["x509","查看或处理证书"],["req","生成证书签名请求"],["dgst","计算摘要"]],ex:["openssl rand -hex 32","openssl s_client -connect example.com:443 -servername example.com"],kw:"tls cert crypto 证书 加密"},
+    {name:"tmux",cat:"终端与其他",desc:"终端复用器：保持会话、分屏和断线恢复。",syn:"tmux [命令] [参数...]",flags:[["new -s","创建命名会话"],["attach -t","重新连接已有会话"],["ls","列出会话"],["Ctrl+b d","分离当前会话"],["Ctrl+b %","垂直分屏"],['Ctrl+b "',"水平分屏"]],ex:["tmux new -s work","tmux attach -t work","tmux ls"],kw:"terminal multiplexer session 会话 终端 分屏"},
+    {name:"vim",cat:"终端与其他",desc:"高效的终端文本编辑器。",syn:"vim [选项] [文件...]",flags:[["+N","从第 N 行开始"],["-R","只读模式"],["-p","以标签页打开多个文件"],[":wq","保存并退出"],[":q!","不保存退出"],["/模式","搜索文本"]],ex:["vim /etc/hosts","vim +20 file.txt"],kw:"editor 编辑器 文本"}
+  ];
+
+  var CATS = [];
+  COMMANDS.forEach(function (c, i) {
+    c._i = i;
+    c._hay = [c.name, c.desc, c.cat, c.kw || ""]
+      .concat((c.flags || []).map(function (pair) { return pair.join(" "); }))
+      .concat(c.ex || [])
+      .join(" ").toLowerCase();
+    if (CATS.indexOf(c.cat) === -1) CATS.push(c.cat);
+  });
+
+  var TOTAL = COMMANDS.length;
+  var state = { query: "", cat: "全部", selected: null, detailName: null };
+
+  var $ = function (selector, root) { return (root || document).querySelector(selector); };
+  var $$ = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
+  var esc = function (value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  };
+  var escapeRegExp = function (value) { return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+
+  var els = {
+    searchWrap: $("#searchWrap"),
+    searchInput: $("#searchInput"),
+    clearBtn: $("#clearBtn"),
+    kbdShortcut: $("#kbdShortcut"),
+    themeBtn: $("#themeBtn"),
+    brandMeta: $("#brandMeta"),
+    cats: $("#cats"),
+    cmdList: $("#cmdList"),
+    resultCount: $("#resultCount"),
+    content: $("#content")
+  };
+
+  var catButtons = {};
+  var isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || "") || /Mac OS X/.test(navigator.userAgent);
+
+  var ICON_COPY = '<svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>';
+  var ICON_CHECK = '<svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>';
+  var ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path><path d="M12 9v4M12 17h.01"></path></svg>';
+
+  function tokens() {
+    return state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  }
+
+  function matchesQuery(command, terms) {
+    return terms.every(function (term) { return command._hay.indexOf(term) !== -1; });
+  }
+
+  function scoreCommand(command, terms) {
+    var score = 0;
+    var name = command.name.toLowerCase();
+    var kw = (command.kw || "").toLowerCase();
+    var desc = command.desc.toLowerCase();
+    var cat = command.cat.toLowerCase();
+    terms.forEach(function (term) {
+      if (name === term) score += 120;
+      else if (name.indexOf(term) === 0) score += 90;
+      else if (name.indexOf(term) !== -1) score += 70;
+      if (kw.indexOf(term) !== -1) score += 40;
+      if (desc.indexOf(term) !== -1) score += 25;
+      if (cat.indexOf(term) !== -1) score += 14;
+      if ((command.flags || []).some(function (pair) {
+        return pair[0].toLowerCase().indexOf(term) !== -1 || pair[1].toLowerCase().indexOf(term) !== -1;
+      })) score += 10;
+      if ((command.ex || []).some(function (example) { return example.toLowerCase().indexOf(term) !== -1; })) score += 6;
+    });
+    return score;
+  }
+
+  function filteredCommands() {
+    var terms = tokens();
+    var list = COMMANDS.filter(function (command) {
+      return (state.cat === "全部" || command.cat === state.cat) && matchesQuery(command, terms);
+    });
+    if (!terms.length) return list;
+    return list.map(function (command) {
+      return { command: command, score: scoreCommand(command, terms) };
+    }).sort(function (a, b) {
+      return b.score - a.score || a.command._i - b.command._i;
+    }).map(function (item) { return item.command; });
+  }
+
+  function highlight(value, terms) {
+    var text = String(value);
+    if (!terms.length) return esc(text);
+    var pattern = terms.slice().sort(function (a, b) { return b.length - a.length; }).map(escapeRegExp).join("|");
+    if (!pattern) return esc(text);
+    var regex = new RegExp("(" + pattern + ")", "gi");
+    return text.split(regex).map(function (part, index) {
+      return index % 2 === 1 ? "<mark>" + esc(part) + "</mark>" : esc(part);
+    }).join("");
+  }
+
+  function buildCats() {
+    var names = ["全部"].concat(CATS);
+    names.forEach(function (name) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "cat-btn";
+      button.dataset.cat = name;
+      button.innerHTML = "<span>" + esc(name) + "</span><span class=\"cat-count\">0</span>";
+      catButtons[name] = button;
+      els.cats.appendChild(button);
+    });
+  }
+
+  function updateCats() {
+    var terms = tokens();
+    var counts = {};
+    CATS.forEach(function (cat) { counts[cat] = 0; });
+    var total = 0;
+    COMMANDS.forEach(function (command) {
+      if (matchesQuery(command, terms)) {
+        counts[command.cat] += 1;
+        total += 1;
+      }
+    });
+    Object.keys(catButtons).forEach(function (name) {
+      var count = name === "全部" ? total : counts[name];
+      var active = state.cat === name;
+      var button = catButtons[name];
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      button.querySelector(".cat-count").textContent = count;
+      button.hidden = terms.length > 0 && count === 0 && !active;
+    });
+  }
+
+  function renderList() {
+    var terms = tokens();
+    var list = filteredCommands();
+    var grouped = state.cat === "全部" && terms.length === 0;
+    var lastCat = null;
+    var html = "";
+
+    list.forEach(function (command) {
+      if (grouped && command.cat !== lastCat) {
+        html += '<div class="group-label">' + esc(command.cat) + "</div>";
+        lastCat = command.cat;
+      }
+      var active = command.name === state.selected;
+      html += '<button type="button" class="cmd-item' + (active ? " is-active" : "") +
+        '" data-name="' + esc(command.name) + '"' + (active ? ' aria-current="true"' : "") + ">" +
+        '<span class="cmd-row"><span class="cmd-name">' + highlight(command.name, terms) + "</span>" +
+        (terms.length ? '<span class="cmd-cat">' + esc(command.cat) + "</span>" : "") + "</span>" +
+        '<span class="cmd-desc">' + highlight(command.desc, terms) + "</span></button>";
+    });
+
+    if (!list.length) {
+      html = '<div class="list-empty"><span>没有匹配的指令</span><span>试试更短的关键词</span></div>';
+    }
+
+    els.cmdList.innerHTML = html;
+    els.resultCount.textContent = list.length + " / " + TOTAL;
+    return list;
+  }
+
+  function detailHTML(command) {
+    var flags = command.flags || [];
+    var examples = command.ex || [];
+    var html = '<article class="detail" aria-labelledby="cmd-title">';
+
+    html += '<div class="eyebrow"><span class="dot" aria-hidden="true"></span><span>' + esc(command.cat) +
+      '</span><span class="sep">/</span><span>' + (command._i + 1) + " of " + TOTAL + "</span></div>";
+    html += '<h1 id="cmd-title"><span class="dollar" aria-hidden="true">$</span>' + esc(command.name) + "</h1>";
+    html += '<p class="lead">' + esc(command.desc) + "</p>";
+
+    if (command.warn) {
+      html += '<div class="callout" role="note">' + ICON_WARN + "<div><strong>注意</strong><span>" + esc(command.warn) + "</span></div></div>";
+    }
+
+    html += '<section class="block"><h2 class="block-label">语法</h2><div class="syntax"><code>' + esc(command.syn) + "</code></div></section>";
+
+    if (flags.length) {
+      html += '<section class="block"><h2 class="block-label">常用选项<span class="count">' + flags.length + '</span></h2><ul class="flags">';
+      flags.forEach(function (pair) {
+        html += "<li><code>" + esc(pair[0]) + "</code><span>" + esc(pair[1]) + "</span></li>";
+      });
+      html += "</ul></section>";
+    }
+
+    if (examples.length) {
+      html += '<section class="block"><h2 class="block-label">示例<span class="count">' + examples.length + '</span></h2><div class="examples">';
+      examples.forEach(function (example, index) {
+        html += '<div class="example"><div class="ex-head"><span>示例 ' + String(index + 1).padStart(2, "0") +
+          '</span><button class="copy-btn" type="button" aria-label="复制示例命令">' + ICON_COPY + ICON_CHECK +
+          '<span class="copy-label">复制</span></button></div><pre><code>' + esc(example) + "</code></pre></div>";
+      });
+      html += "</div></section>";
+    }
+
+    html += '<div class="detail-foot">示例中的路径、端口与用户名为演示值，执行前请按实际环境调整。</div></article>';
+    return html;
+  }
+
+  function renderDetailByName(name, options) {
+    var command = COMMANDS.find(function (item) { return item.name === name; });
+    if (!command) return;
+    els.content.innerHTML = detailHTML(command);
+    els.content.scrollTop = 0;
+    state.detailName = name;
+    document.title = command.name + " · Linux 指令速查";
+  }
+
+  function renderEmpty() {
+    var terms = tokens();
+    var queryText = terms.join(" ") || "...";
+    var html = '<div class="empty">';
+    html += '<div class="empty-term"><span class="prompt">$</span> grep -r "' + esc(queryText) + '" .<span class="cursor" aria-hidden="true"></span></div>';
+    html += "<h2>没有找到匹配的指令</h2>";
+    html += "<p>" + (state.cat !== "全部"
+      ? "当前分类「" + esc(state.cat) + "」中没有结果。可以换一个关键词，或查看全部分类。"
+      : "试试更短的关键词，或从下面的常用入口开始。") + "</p>";
+    html += '<div class="empty-actions">';
+    if (state.cat !== "全部") html += '<button class="chip-btn" type="button" data-clear-cat>查看全部分类</button>';
+    html += '<button class="chip-btn" type="button" data-suggest="日志">日志</button>';
+    html += '<button class="chip-btn" type="button" data-suggest="端口">端口</button>';
+    html += '<button class="chip-btn" type="button" data-suggest="权限">权限</button>';
+    html += '<button class="chip-btn" type="button" data-suggest="进程">进程</button>';
+    html += "</div></div>";
+    els.content.innerHTML = html;
+    els.content.scrollTop = 0;
+    state.detailName = null;
+    document.title = "没有匹配结果 · Linux 指令速查";
+  }
+
+  function setSelected(name, options) {
+    options = options || {};
+    var command = COMMANDS.find(function (item) { return item.name === name; });
+    if (!command) return;
+
+    var changed = state.selected !== name;
+    state.selected = name;
+
+    $$(".cmd-item.is-active", els.cmdList).forEach(function (button) {
+      button.classList.remove("is-active");
+      button.removeAttribute("aria-current");
+    });
+
+    var activeButton = $$(".cmd-item", els.cmdList).find(function (button) { return button.dataset.name === name; });
+    if (activeButton) {
+      activeButton.classList.add("is-active");
+      activeButton.setAttribute("aria-current", "true");
+      if (options.scrollList) activeButton.scrollIntoView({ block: "nearest" });
+    }
+
+    if (state.detailName !== name || options.force) renderDetailByName(name);
+
+    if (changed) {
+      try { history.replaceState(null, "", "#" + encodeURIComponent(name)); } catch (error) {}
+    }
+
+    if (options.scrollContent && window.matchMedia("(max-width: 900px)").matches) {
+      els.content.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function refresh(options) {
+    options = options || {};
+    updateCats();
+    if (options.resetScroll) els.cmdList.scrollTop = 0;
+    var list = renderList();
+
+    if (!list.length) {
+      renderEmpty();
+      return;
+    }
+
+    var visible = list.some(function (command) { return command.name === state.selected; });
+    if (!visible) {
+      setSelected(list[0].name, { force: true });
+    } else if (state.detailName !== state.selected) {
+      renderDetailByName(state.selected);
+    }
+  }
+
+  function focusSearch() {
+    els.searchInput.focus({ preventScroll: true });
+    els.searchInput.select();
+  }
+
+  function setQuery(value) {
+    state.query = value;
+    els.searchInput.value = value;
+    els.searchWrap.classList.toggle("has-value", value.length > 0);
+    refresh({ resetScroll: true });
+  }
+
+  function clearSearch() {
+    setQuery("");
+    els.searchInput.focus({ preventScroll: true });
+  }
+
+  function moveSelection(delta) {
+    var list = filteredCommands();
+    if (!list.length) return;
+    var index = list.findIndex(function (command) { return command.name === state.selected; });
+    if (index === -1) index = delta > 0 ? -1 : 0;
+    var next = Math.min(Math.max(index + delta, 0), list.length - 1);
+    if (next === index) return;
+    setSelected(list[next].name, { scrollList: true });
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (error) {}
+    try {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      var ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function currentTheme() {
+    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  }
+
+  function updateThemeButton() {
+    var next = currentTheme() === "dark" ? "浅色" : "深色";
+    els.themeBtn.setAttribute("aria-label", "切换为" + next + "主题");
+    els.themeBtn.title = "切换为" + next + "主题";
+  }
+
+  function init() {
+    var modText = isMac ? "⌘ ?" : "Ctrl ?";
+    els.kbdShortcut.textContent = modText;
+    els.kbdShortcut.title = "聚焦搜索（" + modText + " 或 /）";
+    $$("[data-mod]").forEach(function (node) { node.textContent = isMac ? "⌘?" : "Ctrl?"; });
+    els.brandMeta.textContent = TOTAL + " 条指令 · " + CATS.length + " 个分类";
+
+    buildCats();
+    updateCats();
+
+    var initialName = null;
+    try { initialName = decodeURIComponent(window.location.hash.replace(/^#/, "")); } catch (error) {}
+    var initial = COMMANDS.find(function (command) { return command.name === initialName; }) || COMMANDS[0];
+    state.selected = initial.name;
+    renderList();
+    setSelected(initial.name, { force: true, scrollList: true });
+
+    updateThemeButton();
+
+    els.searchInput.addEventListener("input", function () {
+      state.query = els.searchInput.value;
+      els.searchWrap.classList.toggle("has-value", state.query.length > 0);
+      refresh({ resetScroll: true });
+    });
+
+    els.searchInput.addEventListener("keydown", function (event) {
+      if (event.isComposing) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (els.searchInput.value) clearSearch();
+        else els.searchInput.blur();
+      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        moveSelection(event.key === "ArrowDown" ? 1 : -1);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        els.searchInput.blur();
+      }
+    });
+
+    els.clearBtn.addEventListener("click", function () {
+      clearSearch();
+    });
+
+    els.cats.addEventListener("click", function (event) {
+      var button = event.target.closest(".cat-btn");
+      if (!button) return;
+      state.cat = button.dataset.cat;
+      refresh({ resetScroll: true });
+    });
+
+    els.cmdList.addEventListener("click", function (event) {
+      var button = event.target.closest(".cmd-item");
+      if (!button) return;
+      setSelected(button.dataset.name, { scrollContent: true });
+    });
+
+    els.content.addEventListener("click", async function (event) {
+      var copyButton = event.target.closest(".copy-btn");
+      if (copyButton) {
+        var example = copyButton.closest(".example");
+        var code = example ? example.querySelector("code") : null;
+        if (code) {
+          var ok = await copyText(code.textContent);
+          var label = copyButton.querySelector(".copy-label");
+          copyButton.classList.toggle("copied", ok);
+          copyButton.classList.toggle("failed", !ok);
+          if (label) label.textContent = ok ? "已复制" : "复制失败";
+          window.clearTimeout(copyButton._resetTimer);
+          copyButton._resetTimer = window.setTimeout(function () {
+            copyButton.classList.remove("copied", "failed");
+            if (label) label.textContent = "复制";
+          }, 1500);
+        }
+        return;
+      }
+
+      var suggestion = event.target.closest("[data-suggest]");
+      if (suggestion) {
+        state.cat = "全部";
+        setQuery(suggestion.dataset.suggest);
+        els.searchInput.focus({ preventScroll: true });
+        return;
+      }
+
+      var clearCategory = event.target.closest("[data-clear-cat]");
+      if (clearCategory) {
+        state.cat = "全部";
+        refresh({ resetScroll: true });
+      }
+    });
+
+    els.themeBtn.addEventListener("click", function () {
+      var next = currentTheme() === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("linux-ref-theme", next); } catch (error) {}
+      updateThemeButton();
+    });
+
+    document.addEventListener("keydown", function (event) {
+      var modifier = event.metaKey || event.ctrlKey;
+      var isHelpCombo = modifier && (event.key === "?" || (event.code === "Slash" && event.shiftKey) || (event.key === "/" && event.shiftKey));
+      if (isHelpCombo) {
+        event.preventDefault();
+        focusSearch();
+        return;
+      }
+      var target = event.target;
+      var typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      if (event.key === "/" && !modifier && !event.altKey && !typing) {
+        event.preventDefault();
+        focusSearch();
+      }
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
